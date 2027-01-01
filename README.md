@@ -24,17 +24,13 @@ A web application for street races in Poland. Runners find a race, view the rout
 
 ## Screenshots
 
-**Organiser panel: managing races**
+| Race calendar with live availability | Managing a race as an organiser |
+| --- | --- |
+| ![Race calendar](docs/races.jpg) | ![Race management page](docs/manage-race.jpg) |
+| **Results: your own place is highlighted** | **Runner profile with personal records** |
+| ![Race ranking](docs/ranking.jpg) | ![Runner profile](docs/profile.jpg) |
 
-![Race list in the organiser panel](docs/admin-races.jpg)
-
-**Home page**
-
-![RunUp home page](docs/home.jpg)
-
-**Race calendar**
-
-![List of upcoming races](docs/races.jpg)
+![Home page](docs/home.jpg)
 
 ## Under the hood
 
