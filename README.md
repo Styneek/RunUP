@@ -4,7 +4,7 @@ A web application for street races in Poland. Runners find a race, view the rout
 
 **Stack:** C#, ASP.NET Core MVC (.NET 10), Entity Framework Core, SQLite, ASP.NET Core Identity, Leaflet, Bootstrap
 
-![List of upcoming races](docs/races.jpg)
+![Organiser dashboard with sign-ups, revenue and how full each distance is](docs/admin.jpg)
 
 ## Features
 
@@ -22,7 +22,19 @@ A web application for street races in Poland. Runners find a race, view the rout
 - Create and edit races and distances, and draw routes on the map
 - Assign start numbers and enter finish times
 
-![Organiser dashboard with sign-up statistics](docs/admin.jpg)
+## Screenshots
+
+**Organiser panel: managing races**
+
+![Race list in the organiser panel](docs/admin-races.jpg)
+
+**Home page**
+
+![RunUp home page](docs/home.jpg)
+
+**Race calendar**
+
+![List of upcoming races](docs/races.jpg)
 
 ## Under the hood
 
