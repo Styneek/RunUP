@@ -1,0 +1,18 @@
+@model RunUp.Models.Race
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1>Nowy bieg</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_RaceForm" />
+    <div class="form-actions d-flex flex-wrap align-items-center pt-4">
+        <button type="submit">Dodaj bieg</button>
+        <a class="btn-line" asp-controller="Admin" asp-action="Races">Anuluj</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

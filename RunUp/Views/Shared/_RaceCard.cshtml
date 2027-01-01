@@ -1,0 +1,27 @@
+@model RunUp.ViewModels.RaceCard
+@{
+    var race = Model.Race;
+}
+
+<a class="card" asp-controller="Races" asp-action="Details" asp-route-id="@race.Id">
+    <div class="card__media">
+        <img src="@Model.ImageUrl" alt="" loading="lazy" />
+        <div class="card__date">
+            <b>@race.StartDate.Day</b>
+            <span>@race.StartDate.ToString("MMM")</span>
+        </div>
+        <status-badge registered="@Model.Registered" limit="@Model.Limit" start-date="@race.StartDate" />
+        <div class="card__title">
+            <h3>@race.Name</h3>
+            <p>@race.City@(race.District != null ? $" · {race.District}" : "")</p>
+        </div>
+    </div>
+    <div class="card__body">
+        <dl class="card__stats">
+            <div><dt>Dystanse</dt><dd>@string.Join(" · ", Model.DistanceNames)</dd></div>
+            <div><dt>Start</dt><dd>@race.StartDate.ToString("HH:mm")</dd></div>
+            <div><dt>Opłata</dt><dd>@(Model.MinFee != null ? $"od {Model.MinFee} zł" : "–")</dd></div>
+        </dl>
+        <fill-bar registered="@Model.Registered" limit="@Model.Limit" />
+    </div>
+</a>

@@ -1,0 +1,26 @@
+@model RunUp.Models.Distance
+@{
+    Layout = "_AdminLayout";
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/css/map.css" asp-append-version="true" />
+}
+
+<h1>Nowy dystans: @ViewBag.RaceName</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_DistanceForm" />
+    <div class="form-actions d-flex flex-wrap align-items-center pt-4">
+        <button type="submit">Dodaj dystans</button>
+        <a class="btn-line" asp-controller="Admin" asp-action="Race" asp-route-id="@Model.RaceId">Anuluj</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/routemap.js" asp-append-version="true"></script>
+    <script src="~/js/route-editor.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,22 @@
+@model RunUp.Models.Race
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1>Usunąć bieg?</h1>
+
+@if (TempData["Error"] != null)
+{
+    <p class="text-danger">@TempData["Error"]</p>
+}
+
+<p><strong>@Model.Name</strong>, @Model.City, @Model.StartDate.ToString("d MMMM yyyy")</p>
+<p>Razem z biegiem znikną jego dystanse (@Model.Distances.Count).</p>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="form-actions d-flex flex-wrap align-items-center pt-4">
+        <button type="submit" class="btn-danger">Tak, usuń</button>
+        <a class="btn-line" asp-controller="Admin" asp-action="Race" asp-route-id="@Model.Id">Anuluj</a>
+    </div>
+</form>

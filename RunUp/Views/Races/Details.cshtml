@@ -1,0 +1,94 @@
+@model RunUp.ViewModels.RaceDetailsViewModel
+@{
+    var isAdmin = User.IsInRole("Admin");
+}
+
+@{
+    ViewData["Title"] = Model.Race.Name;
+    var routes = Model.Distances.Where(d => d.Distance.RouteJson != null).OrderBy(d => d.Distance.LengthKm).ToList();
+    var routesJson = System.Text.Json.JsonSerializer.Serialize(routes.Select(d => new
+    {
+        name = d.Distance.Name,
+        km = d.Distance.LengthKm,
+        points = System.Text.Json.JsonDocument.Parse(d.Distance.RouteJson!).RootElement
+    }));
+}
+
+@if (routes.Any())
+{
+    @section Head {
+        <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+        <link rel="stylesheet" href="~/css/map.css" asp-append-version="true" />
+    }
+}
+
+<a class="back d-inline-flex align-items-center gap-2 text-uppercase text-decoration-none" asp-action="Index">Wszystkie biegi</a>
+<p class="eyebrow text-uppercase">@Model.Race.City@(Model.Race.District != null ? $" · {Model.Race.District}" : "")</p>
+<h1>@Model.Race.Name</h1>
+<p>@Model.Race.StartDate.ToString("dddd, d MMMM yyyy, HH:mm")</p>
+<p>@Model.Race.Description</p>
+
+<h2>Dystanse</h2>
+<table>
+    <tr>
+        <th>Dystans</th>
+        <th>Opłata</th>
+        <th>Status</th>
+        <th>Zapisani</th>
+        <th></th>
+    </tr>
+    @foreach (var s in Model.Distances)
+    {
+        <tr>
+            <td>@s.Distance.Name@(s.Distance.Name.Contains("km") ? "" : $" ({s.Distance.LengthKm:0.#} km)")</td>
+            <td>@Html.DisplayFor(m => s.Distance.Fee)</td>
+            <td><status-badge registered="@s.Registered" limit="@s.Distance.ParticipantLimit" start-date="@Model.Race.StartDate" /></td>
+            <td><fill-bar registered="@s.Registered" limit="@s.Distance.ParticipantLimit" /></td>
+            <td>
+                @if (s.FreeSpots > 0 && Model.Race.StartDate > DateTime.Now)
+                {
+                    <a class="btn-run" asp-controller="Registrations" asp-action="Create" asp-route-distanceId="@s.Distance.Id">Zapisz się</a>
+                }
+            </td>
+        </tr>
+    }
+</table>
+
+@if (routes.Any())
+{
+    <section class="race-route" aria-labelledby="trasa-h">
+        <div class="race-route__head">
+            <h2 id="trasa-h">Trasa</h2>
+            @if (routes.Count > 1)
+            {
+                <div class="seg" role="tablist" aria-label="Wybierz dystans">
+                    @foreach (var r in routes)
+                    {
+                        <button type="button" role="tab" data-route-tab>@r.Distance.Name</button>
+                    }
+                </div>
+            }
+        </div>
+        <div class="race-route__box">
+            <div class="map map--race" data-race-map role="region" aria-label="Mapa trasy"></div>
+            <p class="race-route__facts" data-race-facts></p>
+        </div>
+    </section>
+    <script type="application/json" id="race-routes">@Html.Raw(routesJson)</script>
+}
+
+@if (isAdmin)
+{
+    <div class="actions d-flex flex-wrap mt-4">
+        <a class="btn-line" asp-controller="Admin" asp-action="Race" asp-route-id="@Model.Race.Id">Zarządzaj w panelu →</a>
+    </div>
+}
+
+@section Scripts {
+    @if (routes.Any())
+    {
+        <script src="~/lib/leaflet/leaflet.js"></script>
+        <script src="~/js/routemap.js" asp-append-version="true"></script>
+        <script src="~/js/race-map.js" asp-append-version="true"></script>
+    }
+}

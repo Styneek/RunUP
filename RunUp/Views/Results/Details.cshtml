@@ -1,0 +1,70 @@
+@model RunUp.ViewModels.ResultsViewModel
+@using RunUp.Models
+
+<a class="back d-inline-flex align-items-center gap-2 text-uppercase text-decoration-none" asp-action="Index">Wszystkie wyniki</a>
+<h1>Wyniki: @Model.Distance.Race!.Name</h1>
+<p>@Model.Distance.Name · @Model.Distance.Race.StartDate.ToString("d MMMM yyyy") · ukończyło @Model.TotalFinishers</p>
+
+<form method="get">
+    <input type="hidden" name="id" value="@Model.Distance.Id" />
+    <select name="sex">
+        <option value="">Wszyscy</option>
+        <option value="Female" selected="@(Model.Sex == Sex.Female)">Kobiety</option>
+        <option value="Male" selected="@(Model.Sex == Sex.Male)">Mężczyźni</option>
+    </select>
+    <select name="category">
+        <option value="">Wszystkie kategorie</option>
+        @foreach (var c in Model.Categories)
+        {
+            <option value="@c.Category" selected="@(c.Category == Model.Category)">@c.Category</option>
+        }
+    </select>
+    <input name="search" value="@Model.Search" placeholder="Szukaj zawodnika" />
+    <button type="submit">Filtruj</button>
+</form>
+
+<h2>Kategorie wiekowe</h2>
+<table>
+    <tr><th>Kategoria</th><th>Ukończyło</th><th>Najlepszy czas</th><th>Średni czas</th></tr>
+    @foreach (var c in Model.Categories)
+    {
+        <tr>
+            <td>@c.Category</td>
+            <td>@c.Count</td>
+            <td>@c.Best.ToString(@"h\:mm\:ss")</td>
+            <td>@c.Average.ToString(@"h\:mm\:ss")</td>
+        </tr>
+    }
+</table>
+
+<h2>Klasyfikacja</h2>
+@if (!Model.Rows.Any())
+{
+    <p>Brak wyników dla wybranych filtrów.</p>
+}
+<table>
+    <tr>
+        <th>Miejsce</th>
+        <th>M/K</th>
+        <th>Nr</th>
+        <th>Zawodnik</th>
+        <th>Klub</th>
+        <th>Kat.</th>
+        <th>Czas</th>
+        <th>Tempo</th>
+    </tr>
+    @foreach (var r in Model.Rows)
+    {
+        <tr class="@(r.IsMine ? "fw-bold" : "")">
+            <td>@r.Place</td>
+            <td>@r.SexPlace</td>
+            <td>@r.BibNumber</td>
+            <td>@r.Name</td>
+            <td>@r.Club</td>
+            <td>@r.Category</td>
+            <td>@r.Time.ToString(@"h\:mm\:ss")</td>
+            <td>@r.Pace.ToString(@"m\:ss") /km</td>
+        </tr>
+    }
+</table>
+

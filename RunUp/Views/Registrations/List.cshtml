@@ -1,0 +1,40 @@
+@model List<RunUp.Models.Registration>
+@{
+    Layout = "_AdminLayout";
+    var distance = (RunUp.Models.Distance)ViewBag.Distance;
+}
+
+<a class="back d-inline-flex align-items-center gap-2 text-uppercase text-decoration-none" asp-controller="Admin" asp-action="Race" asp-route-id="@distance.RaceId">Wróć do biegu</a>
+<h1>Zapisy: @distance.Race!.Name, @distance.Name</h1>
+<p>Zapisanych: @Model.Count · z numerem: @Model.Count(r => r.BibNumber != null) · z czasem: @Model.Count(r => r.FinishTime != null)</p>
+
+<form method="get">
+    <input type="hidden" name="distanceId" value="@distance.Id" />
+    <input name="search" value="@ViewBag.Search" placeholder="Szukaj po nazwisku" />
+    <button type="submit">Szukaj</button>
+</form>
+
+<table>
+    <tr>
+        <th>Nr</th>
+        <th>Nazwisko i imię</th>
+        <th>Płeć</th>
+        <th>Rocznik</th>
+        <th>Klub</th>
+        <th>Czas</th>
+        <th></th>
+    </tr>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@r.BibNumber</td>
+            <td>@r.LastName @r.FirstName</td>
+            <td>@Html.DisplayFor(m => r.Sex)</td>
+            <td>@r.BirthDate.Year</td>
+            <td>@r.Club</td>
+            <td>@r.FinishTime?.ToString(@"h\:mm\:ss")</td>
+            <td><a asp-action="EditResult" asp-route-id="@r.Id">Edytuj</a></td>
+        </tr>
+    }
+</table>
+

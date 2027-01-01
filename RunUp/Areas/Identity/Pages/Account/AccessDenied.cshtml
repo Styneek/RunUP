@@ -1,0 +1,10 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Brak dostępu";
+}
+
+<p class="eyebrow text-uppercase">Błąd 403</p>
+<h1>Brak dostępu</h1>
+<p class="lead">Ta część serwisu jest tylko dla organizatorów. Jeśli to pomyłka, zaloguj się na konto z uprawnieniami administratora.</p>
+<p><a class="btn-run" asp-area="" asp-controller="Races" asp-action="Index">Wróć do listy biegów</a></p>

@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · RunUp</title>
+    <meta name="theme-color" content="#0a0b0c" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/runup.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+    <a class="skip" href="#main">Przejdź do treści</a>
+
+    <header class="nav" id="nav">
+        <a class="logo d-inline-flex align-items-center text-uppercase text-decoration-none" asp-controller="Home" asp-action="Index"><span class="logo__mark d-grid">RU</span>RunUp</a>
+        <button class="nav__toggle" type="button" aria-label="Menu" aria-expanded="false"
+                onclick="this.setAttribute('aria-expanded', document.getElementById('nav').classList.toggle('is-open'))">☰</button>
+        <ul class="nav__links gap-1 m-0 list-unstyled">
+            <li><a asp-controller="Races" asp-action="Index">Biegi</a></li>
+            <li><a asp-controller="Results" asp-action="Index">Wyniki</a></li>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <li><a asp-controller="Profile" asp-action="Index">Moje zapisy</a></li>
+            }
+            @if (User.IsInRole("Admin"))
+            {
+                <li><a asp-controller="Admin" asp-action="Index">Panel organizatora</a></li>
+            }
+        </ul>
+        <partial name="_LoginPartial" />
+    </header>
+
+    <main id="main" class="page@(ViewData["FullBleed"] is true ? " page--full" : "")">
+        @RenderBody()
+    </main>
+
+    <footer class="foot">
+        <div class="wrap foot__in d-flex justify-content-between align-items-center flex-wrap">
+            <a class="logo d-inline-flex align-items-center text-uppercase text-decoration-none" asp-controller="Home" asp-action="Index"><span class="logo__mark d-grid">RU</span>RunUp</a>
+            <nav class="d-flex flex-wrap" aria-label="Stopka">
+                <a asp-controller="Races" asp-action="Index">Biegi</a>
+                <a asp-controller="Results" asp-action="Index">Wyniki</a>
+                <a asp-controller="Home" asp-action="Privacy">Prywatność</a>
+            </nav>
+            <p class="foot__small">© 2026 RunUp, projekt studencki. Biegi, osoby i wyniki są przykładowe. Zdjęcia z Wikimedia Commons: Marines from Arlington (domena publiczna), Simon Thalmann (CC BY 2.0), Shixart1985 (CC BY 2.0), Thomas Krakow (CC BY-SA 4.0).</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

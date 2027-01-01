@@ -1,0 +1,56 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(bool on) => on ? "is-active" : "";
+    var onDashboard = controller == "Admin" && action == "Index";
+    var onResults = controller == "Admin" && action == "Results";
+    var onCreate = controller == "Races" && action == "Create";
+    var onRaces = !onDashboard && !onResults && !onCreate;
+}
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Panel organizatora · RunUp</title>
+    <meta name="theme-color" content="#111315" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/runup.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="admin">
+    <a class="skip" href="#main">Przejdź do treści</a>
+
+    <div class="admin-shell">
+        <aside class="side d-flex">
+            <div>
+                <a class="logo d-inline-flex align-items-center text-uppercase text-decoration-none" asp-controller="Home" asp-action="Index"><span class="logo__mark d-grid">RU</span>RunUp</a>
+                <div><span class="side__tag d-inline-block text-uppercase">Panel organizatora</span></div>
+            </div>
+
+            <nav aria-label="Panel">
+                <a class="@Active(onDashboard)" asp-controller="Admin" asp-action="Index">Pulpit</a>
+                <span class="side__label text-uppercase">Zawody</span>
+                <a class="@Active(onRaces)" asp-controller="Admin" asp-action="Races">Biegi</a>
+                <a class="@Active(onCreate)" asp-controller="Races" asp-action="Create">Dodaj bieg</a>
+                <a class="@Active(onResults)" asp-controller="Admin" asp-action="Results">Wyniki</a>
+            </nav>
+
+            <div class="side__end">
+                <span class="mono" style="color: var(--dim)">@User.Identity?.Name</span>
+                <a asp-controller="Home" asp-action="Index">← Wróć na stronę</a>
+            </div>
+        </aside>
+
+        <main id="main" class="page">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

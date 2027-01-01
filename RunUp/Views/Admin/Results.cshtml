@@ -1,0 +1,48 @@
+@model List<RunUp.ViewModels.OrganizerResultsRow>
+@using System.Globalization
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Wyniki";
+    var pl = CultureInfo.GetCultureInfo("pl-PL");
+    var missing = Model.Sum(r => r.Missing);
+}
+
+<p class="eyebrow text-uppercase">Zawody</p>
+<h1>Wyniki</h1>
+<p>Zakończone biegi i postęp wpisywania czasów. @(missing > 0 ? $"Brakuje jeszcze {missing.ToString("N0", pl)} czasów." : "Wszystkie czasy są wpisane.")</p>
+
+@if (!Model.Any())
+{
+    <p>Nie ma jeszcze zakończonych biegów.</p>
+}
+else
+{
+    <table class="table-org">
+        <tr>
+            <th>Bieg</th>
+            <th>Dystans</th>
+            <th>Wpisane czasy</th>
+            <th class="text-end">Brakuje</th>
+            <th></th>
+        </tr>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>
+                    <a class="row-title d-block fw-bold text-decoration-none" asp-action="Race" asp-route-id="@r.Distance.RaceId">@r.Distance.Race!.Name</a>
+                    <span class="row-sub d-block">@r.Distance.Race!.City · @r.Distance.Race.StartDate.ToString("d MMM yyyy", pl)</span>
+                </td>
+                <td>@r.Distance.Name</td>
+                <td class="time-progress">
+                    <div class="fill__row d-flex justify-content-between"><span><b>@r.WithTime</b> / @r.Registered</span></div>
+                    <fill-bar registered="@r.WithTime" limit="@r.Registered" show-label="false" />
+                </td>
+                <td class="text-end">@(r.Missing > 0 ? r.Missing.ToString() : "—")</td>
+                <td class="row-actions text-end text-nowrap">
+                    <a class="btn-line btn-line--sm" asp-controller="Registrations" asp-action="List" asp-route-distanceId="@r.Distance.Id">@(r.Missing > 0 ? "Wpisz czasy" : "Lista zapisów")</a>
+                    <a class="btn-line btn-line--sm" asp-controller="Results" asp-action="Details" asp-route-id="@r.Distance.Id">Tabela ↗</a>
+                </td>
+            </tr>
+        }
+    </table>
+}

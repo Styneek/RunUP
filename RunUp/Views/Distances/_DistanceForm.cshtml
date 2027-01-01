@@ -1,0 +1,45 @@
+@model RunUp.Models.Distance
+
+<div asp-validation-summary="ModelOnly"></div>
+<input asp-for="RaceId" type="hidden" />
+
+<div>
+    <label asp-for="Name"></label>
+    <input asp-for="Name" placeholder="np. Półmaraton" />
+    <span asp-validation-for="Name"></span>
+</div>
+<div>
+    <label asp-for="LengthKm"></label>
+    <input asp-for="LengthKm" step="0.0001" />
+    <span asp-validation-for="LengthKm"></span>
+</div>
+<div>
+    <label asp-for="ParticipantLimit"></label>
+    <input asp-for="ParticipantLimit" />
+    <span asp-validation-for="ParticipantLimit"></span>
+</div>
+<div>
+    <label asp-for="Fee"></label>
+    <input asp-for="Fee" />
+    <span asp-validation-for="Fee"></span>
+</div>
+<div class="route-field">
+    <span class="route-field__label">Trasa</span>
+    <div class="route-editor">
+        <div class="route-editor__bar">
+            <label class="check d-inline-flex align-items-center">
+                <input type="checkbox" data-route-snap checked />
+                <span>Prowadź po ulicach</span>
+            </label>
+            <div class="route-editor__btns">
+                <button type="button" class="btn-line btn-line--sm" data-route-undo>Cofnij punkt</button>
+                <button type="button" class="btn-line btn-line--sm" data-route-loop>Zamknij pętlę</button>
+                <button type="button" class="btn-line btn-line--sm btn-line--danger" data-route-clear>Wyczyść</button>
+            </div>
+        </div>
+        <div class="map map--editor" data-route-editor data-place="@ViewBag.Place" role="application" aria-label="Edytor trasy: kliknij, aby dodać punkt"></div>
+        <p class="route-editor__info" data-route-info aria-live="polite"></p>
+        <p class="route-editor__status" data-route-status aria-live="polite"></p>
+    </div>
+    <input type="hidden" asp-for="RouteJson" />
+</div>

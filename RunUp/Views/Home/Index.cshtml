@@ -1,0 +1,148 @@
+@model RunUp.ViewModels.HomeViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Zapisy na biegi uliczne w całej Polsce";
+    ViewData["FullBleed"] = true;
+    var next = Model.NextRace;
+    string RacesWord(int n) => n == 1 ? "bieg" : n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14 ? "biegi" : "biegów";
+    var routesJson = JsonSerializer.Serialize(Model.Routes.Select(r => new
+    {
+        id = r.DistanceId,
+        km = r.LengthKm,
+        points = JsonDocument.Parse(r.Points).RootElement
+    }));
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/css/map.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<section class="xhero" aria-labelledby="hero-h" data-xhero>
+    <div class="xhero__stage">
+        <p class="xhero__eyebrow"><span class="dot" aria-hidden="true"></span>Sezon 2027 · @Model.CityCount miast w całej Polsce</p>
+        <h1 class="xhero__title" id="hero-h">
+            <span class="xhero__word xhero__word--l" data-word-l>Run</span><span class="xhero__word xhero__word--r" data-word-r>Up</span>
+            <span class="visually-hidden">: zapisy na biegi uliczne w całej Polsce</span>
+        </h1>
+        <div class="xhero__media" data-media>
+            <img src="~/img/photo-f54095070.jpg" srcset="/img/photo-f54095070-960.jpg 960w, /img/photo-f54095070.jpg 1280w" sizes="100vw"
+                 alt="Nogi biegaczy w butach startowych tuż po starcie biegu ulicznego" fetchpriority="high" />
+            <div class="xhero__shade" data-shade></div>
+        </div>
+        <div class="xhero__end" data-end>
+            <p class="xhero__big" aria-hidden="true">Biegi uliczne<br />w <em>całej Polsce.</em></p>
+            <p class="xhero__lead">Zapisy na 5&nbsp;km, 10&nbsp;km, półmaraton i maraton od Szczecina po Białystok. Trasę widzisz na mapie przed zapisem, a wynik trafia do profilu tego samego dnia.</p>
+            <div class="xhero__cta">
+                <a class="btn-run" asp-controller="Races" asp-action="Index">Wybierz bieg <span aria-hidden="true">→</span></a>
+                <a class="btn-run btn-ghost" href="#trasy">Zobacz trasy na mapie</a>
+            </div>
+        </div>
+        <p class="xhero__hint" data-hint aria-hidden="true">Przewiń<i></i></p>
+    </div>
+</section>
+
+@if (next != null)
+{
+    <section class="next" aria-labelledby="next-h">
+        <div class="wrap next__in">
+            <div class="reveal">
+                <p class="eyebrow text-uppercase">Najbliższy start</p>
+                <h2 id="next-h">@next.Race.Name</h2>
+                <p class="next__meta">
+                    @next.Race.City@(next.Race.District != null ? $", {next.Race.District}" : "")
+                    · @next.Race.StartDate.ToString("dddd d MMMM yyyy, HH:mm")
+                    · @string.Join(" i ", next.DistanceNames)
+                </p>
+                <div class="next__fill">
+                    <fill-bar registered="@next.Registered" limit="@next.Limit" />
+                </div>
+                <div class="next__cta">
+                    <a class="btn-run" asp-controller="Races" asp-action="Details" asp-route-id="@next.Race.Id">Zapisz się <span aria-hidden="true">→</span></a>
+                    <a class="btn-run btn-ghost" asp-controller="Races" asp-action="Index">Wszystkie biegi</a>
+                </div>
+            </div>
+            <div class="flip reveal" data-flip="@next.Race.StartDate.ToString("yyyy-MM-ddTHH:mm:ss")" role="timer" aria-label="Czas do startu">
+                <div class="flip__group" data-unit="d"><div class="flip__cards"></div><span>dni</span></div>
+                <div class="flip__group" data-unit="h"><div class="flip__cards"></div><span>godz.</span></div>
+                <div class="flip__group" data-unit="m"><div class="flip__cards"></div><span>min</span></div>
+                <div class="flip__group" data-unit="s"><div class="flip__cards"></div><span>sek.</span></div>
+            </div>
+        </div>
+    </section>
+}
+
+@if (Model.Routes.Any())
+{
+    <section class="routes" id="trasy" aria-labelledby="trasy-h">
+        <div class="wrap">
+            <div class="head reveal">
+                <div>
+                    <p class="eyebrow text-uppercase">Trasy</p>
+                    <h2 id="trasy-h">Trasa na prawdziwej mapie.</h2>
+                </div>
+                <p class="head__lead">Każdy dystans ma swoją trasę po ulicach miasta: start, metę i każdy kilometr. Przybliż mapę i sprawdź, którędy pobiegniesz.</p>
+            </div>
+            <div class="routes__grid reveal">
+                <div class="routes__list" role="tablist" aria-label="Wybierz trasę" data-route-list>
+                    @for (var i = 0; i < Model.Routes.Count; i++)
+                    {
+                        var r = Model.Routes[i];
+                        <button class="rt" type="button" role="tab" aria-selected="@(i == 0 ? "true" : "false")" data-id="@r.DistanceId"
+                                data-facts='@JsonSerializer.Serialize(new[] {
+                                    new[] { "Dystans", r.LengthKm.ToString("0.###") + " km" },
+                                    new[] { "Start", r.StartDate.ToString("d MMM, HH:mm") },
+                                    new[] { "Miejsce", r.Place },
+                                    new[] { "Wolne miejsca", Math.Max(0, r.Limit - r.Registered) + " z " + r.Limit } })'>
+                            <span class="rt__km">@(r.LengthKm < 20 ? $"{r.LengthKm:0} km" : r.LengthKm.ToString("0.0"))</span>
+                            <span><span class="rt__name">@r.RaceName</span><span class="rt__sub">@r.DistanceName · @r.Place</span></span>
+                            <svg class="rt__go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                        </button>
+                    }
+                </div>
+                <div class="routes__map">
+                    <div class="map" data-map role="region" aria-label="Mapa trasy"></div>
+                    <dl class="routes__facts" data-route-facts></dl>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<section class="races" aria-labelledby="biegi-h">
+    <div class="wrap">
+        <div class="head reveal">
+            <div>
+                <p class="eyebrow text-uppercase">Kalendarz 2027</p>
+                <h2 id="biegi-h">@Model.RaceCount @RacesWord(Model.RaceCount), jeden sezon.</h2>
+            </div>
+            <a class="link" asp-controller="Races" asp-action="Index">Wszystkie biegi i filtry →</a>
+        </div>
+        <div class="cards d-grid" data-cards>
+            @foreach (var card in Model.Upcoming)
+            {
+                <partial name="_RaceCard" model="card" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="outro" aria-labelledby="outro-h">
+    <div class="outro__media" aria-hidden="true"><img src="~/img/photo-f193163414-1280.jpg" alt="" loading="lazy" /></div>
+    <div class="wrap outro__in reveal">
+        <p class="eyebrow text-uppercase">@Model.RunnerCount.ToString("N0") zapisów w systemie</p>
+        <h2 id="outro-h">Do zobaczenia na starcie.</h2>
+        <a class="btn-run" asp-controller="Races" asp-action="Index">Wybierz bieg <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+
+<script type="application/json" id="routes-data">@Html.Raw(routesJson)</script>
+
+@section Scripts {
+    <script src="~/lib/gsap/gsap.min.js"></script>
+    <script src="~/lib/gsap/ScrollTrigger.min.js"></script>
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/js/routemap.js" asp-append-version="true"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

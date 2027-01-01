@@ -1,0 +1,53 @@
+@model RunUp.ViewModels.ProfileViewModel
+
+<h1>Moje zapisy</h1>
+<p>Ukończone biegi: @Model.Finished.Count · Przebiegnięte na zawodach: @Model.TotalKm.ToString("0.#") km</p>
+
+<h2>Nadchodzące starty</h2>
+@if (!Model.Upcoming.Any())
+{
+    <p>Nie masz zaplanowanych startów. <a asp-controller="Races" asp-action="Index">Zobacz biegi</a></p>
+}
+<ul>
+    @foreach (var r in Model.Upcoming)
+    {
+        var days = (r.Distance!.Race!.StartDate.Date - DateTime.Today).Days;
+        <li>
+            <a asp-controller="Races" asp-action="Details" asp-route-id="@r.Distance.RaceId">@r.Distance.Race.Name</a>,
+            @r.Distance.Name, @r.Distance.Race.StartDate.ToString("d MMMM yyyy"),
+            za @days dni
+            @if (r.BibNumber != null)
+            {
+                <span>· numer @r.BibNumber</span>
+            }
+        </li>
+    }
+</ul>
+
+<h2>Rekordy życiowe</h2>
+<table>
+    <tr><th>Dystans</th><th>Czas</th><th>Bieg</th></tr>
+    @foreach (var p in Model.Records)
+    {
+        <tr>
+            <td>@p.DistanceName</td>
+            <td>@p.Time.ToString(@"h\:mm\:ss")</td>
+            <td>@p.RaceName</td>
+        </tr>
+    }
+</table>
+
+<h2>Ukończone biegi</h2>
+<table>
+    <tr><th>Bieg</th><th>Data</th><th>Dystans</th><th>Czas</th><th>Numer</th></tr>
+    @foreach (var r in Model.Finished)
+    {
+        <tr>
+            <td>@r.Distance!.Race!.Name</td>
+            <td>@r.Distance.Race.StartDate.ToString("d.MM.yyyy")</td>
+            <td>@r.Distance.Name</td>
+            <td>@r.FinishTime!.Value.ToString(@"h\:mm\:ss")</td>
+            <td>@r.BibNumber</td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,48 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Rejestracja";
+    ViewData["FullBleed"] = true;
+}
+
+<div class="auth">
+    <div class="auth__media">
+        <img src="~/img/photo-f54095070-960.jpg" alt="" />
+        <p class="auth__quote">Jedno konto, wszystkie starty w Polsce.</p>
+    </div>
+
+    <div class="auth__panel align-self-center mx-auto">
+        <p class="eyebrow text-uppercase">Nowe konto</p>
+        <h1>Załóż konto</h1>
+        <p class="auth__lead">Z kontem zapiszesz się na bieg w kilka kliknięć i zobaczysz swoje wyniki w jednym miejscu.</p>
+
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl" novalidate>
+            <div asp-validation-summary="ModelOnly" class="auth__errors" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Input.Email"></label>
+                <input asp-for="Input.Email" class="w-100" autocomplete="username" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Password"></label>
+                <input asp-for="Input.Password" class="w-100" autocomplete="new-password" aria-describedby="password-hint" />
+                <small id="password-hint" class="auth__hint">Min. 6 znaków, w tym wielka litera, cyfra i znak specjalny.</small>
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.ConfirmPassword"></label>
+                <input asp-for="Input.ConfirmPassword" class="w-100" autocomplete="new-password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="w-100 mt-2">Załóż konto</button>
+        </form>
+
+        <p class="auth__switch">Masz już konto? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Zaloguj się</a></p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

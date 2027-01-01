@@ -1,0 +1,103 @@
+.map {
+  position: relative;
+  height: min(620px, 70svh);
+  min-height: 380px;
+  background: #111315;
+}
+
+.map-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.35);
+}
+
+.leaflet-container {
+  font: 14px var(--font);
+  background: #111315;
+}
+
+.leaflet-control-zoom {
+  border: 0 !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .4) !important;
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-3) !important;
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
+
+.leaflet-control-attribution {
+  background: rgb(10 11 12 / .7) !important;
+  color: var(--dim) !important;
+  font-size: 11px;
+}
+
+.leaflet-control-attribution a {
+  color: var(--muted) !important;
+}
+
+.km-pin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--lime);
+  color: var(--text);
+  font: 700 10px var(--mono);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .5);
+}
+
+.end-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 8px;
+  border-radius: 99px;
+  font: 800 11px var(--font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .55);
+  transform: translate(-50%, -130%);
+}
+
+.end-pin::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.end-pin--start {
+  background: var(--lime);
+  color: var(--on-lime);
+}
+
+.end-pin--meta {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.map__hint {
+  position: absolute;
+  z-index: 500;
+  right: 14px;
+  top: 14px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 99px;
+  background: rgb(10 11 12 / .78);
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+  transition: opacity .3s;
+}
+
+.map.is-active .map__hint {
+  opacity: 0;
+}

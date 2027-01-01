@@ -1,0 +1,19 @@
+@model List<RunUp.ViewModels.ResultsIndexItem>
+
+<h1>Wyniki</h1>
+
+@if (!Model.Any())
+{
+    <p>Nie ma jeszcze żadnych wyników.</p>
+}
+
+<ul>
+    @foreach (var item in Model)
+    {
+        <li>
+            <a asp-action="Details" asp-route-id="@item.Distance.Id">@item.Distance.Race!.Name, @item.Distance.Name</a>
+            · @item.Distance.Race!.StartDate.ToString("d MMMM yyyy")
+            · ukończyło @item.Finishers
+        </li>
+    }
+</ul>

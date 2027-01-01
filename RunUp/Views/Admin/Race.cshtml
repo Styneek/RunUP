@@ -1,0 +1,115 @@
+@model RunUp.ViewModels.OrganizerRaceViewModel
+@using System.Globalization
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = Model.Race.Name;
+    var pl = CultureInfo.GetCultureInfo("pl-PL");
+    var days = (Model.Race.StartDate.Date - DateTime.Today).Days;
+}
+
+<a class="back d-inline-flex align-items-center gap-2 text-uppercase text-decoration-none" asp-action="Races">Wszystkie biegi</a>
+
+<div class="page-head d-flex flex-wrap justify-content-between align-items-end">
+    <div>
+        <p class="eyebrow text-uppercase">@Model.Race.City@(Model.Race.District != null ? $" · {Model.Race.District}" : "") · @Model.Race.StartDate.ToString("d MMMM yyyy, HH:mm", pl)</p>
+        <h1>@Model.Race.Name</h1>
+    </div>
+    <div class="actions d-flex flex-wrap actions--tight">
+        <a class="btn-line" asp-controller="Races" asp-action="Edit" asp-route-id="@Model.Race.Id">Edytuj bieg</a>
+        <a class="btn-line" asp-controller="Races" asp-action="Details" asp-route-id="@Model.Race.Id">Zobacz na stronie ↗</a>
+        <a class="btn-line btn-line--danger" asp-controller="Races" asp-action="Delete" asp-route-id="@Model.Race.Id">Usuń</a>
+    </div>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <p class="notice notice--error" role="alert">@TempData["Error"]</p>
+}
+
+<div class="kpis d-grid">
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">Zapisani</span>
+        <span class="kpi__value">@Model.Registered.ToString("N0", pl)</span>
+        <span class="kpi__sub">z @Model.Limit.ToString("N0", pl) miejsc</span>
+    </div>
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">Wpływy z opłat</span>
+        <span class="kpi__value">@Model.Revenue.ToString("N0", pl) zł</span>
+        <span class="kpi__sub">dystanse: @Model.Distances.Count</span>
+    </div>
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">@(Model.IsFinished ? "Wyniki" : "Do startu")</span>
+        @if (Model.IsFinished)
+        {
+            <span class="kpi__value">@Model.Distances.Sum(d => d.WithTime).ToString("N0", pl)</span>
+            <span class="kpi__sub">zawodników z czasem</span>
+        }
+        else
+        {
+            <span class="kpi__value">@days</span>
+            <span class="kpi__sub">@(days == 1 ? "dzień" : "dni")</span>
+        }
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel__head d-flex justify-content-between align-items-baseline gap-3">
+        <h2>Dystanse</h2>
+        <a class="btn-line btn-line--sm" asp-controller="Distances" asp-action="Create" asp-route-raceId="@Model.Race.Id">+ Dodaj dystans</a>
+    </div>
+
+    @if (!Model.Distances.Any())
+    {
+        <p>Ten bieg nie ma jeszcze dystansów. Dodaj pierwszy, żeby otworzyć zapisy.</p>
+    }
+    else
+    {
+        <table class="table-org">
+            <tr>
+                <th>Dystans</th>
+                <th class="text-end">Opłata</th>
+                <th>Zapełnienie</th>
+                <th class="text-end">@(Model.IsFinished ? "Z czasem" : "Z numerem")</th>
+                <th class="text-end">Wpływy</th>
+                <th></th>
+            </tr>
+            @foreach (var d in Model.Distances)
+            {
+                <tr>
+                    <td>
+                        <span class="row-title d-block fw-bold text-decoration-none">@d.Distance.Name</span>
+                        @{
+                            var sub = new List<string>();
+                            if (!d.Distance.Name.Contains("km")) sub.Add($"{d.Distance.LengthKm.ToString("0.#", pl)} km");
+                            if (d.Distance.RouteJson == null) sub.Add("brak trasy");
+                        }
+                        @if (sub.Any())
+                        {
+                            <span class="row-sub d-block">@string.Join(" · ", sub)</span>
+                        }
+                    </td>
+                    <td class="text-end">@d.Distance.Fee zł</td>
+                    <td><fill-bar registered="@d.Registered" limit="@d.Distance.ParticipantLimit" /></td>
+                    <td class="text-end">@(Model.IsFinished ? d.WithTime : d.WithBib) / @d.Registered</td>
+                    <td class="text-end text-nowrap">@d.Revenue.ToString("N0", pl) zł</td>
+                    <td class="row-actions text-end text-nowrap">
+                        <a class="btn-line btn-line--sm" asp-controller="Registrations" asp-action="List" asp-route-distanceId="@d.Distance.Id">Zapisy</a>
+                        <a class="btn-line btn-line--sm" asp-controller="Distances" asp-action="Edit" asp-route-id="@d.Distance.Id">Edytuj</a>
+                        <form asp-controller="Distances" asp-action="Delete" asp-route-id="@d.Distance.Id" method="post"
+                              onsubmit="return confirm('Usunąć dystans @d.Distance.Name?')" class="d-inline m-0">
+                            <button type="submit">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </table>
+    }
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Model.Race.Description))
+{
+    <section class="panel">
+        <div class="panel__head d-flex justify-content-between align-items-baseline gap-3"><h2>Opis</h2></div>
+        <p>@Model.Race.Description</p>
+    </section>
+}

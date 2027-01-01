@@ -1,0 +1,14 @@
+@model MvcMovie.Models.Movie
+
+@{
+    ViewData["Title"] = "Szczegóły filmu";
+}
+
+<h1>Tytuł filmu: @Model.Title</h1>
+
+<p>Gatunek: @Model.Genre</p>
+<p>Data wydania: @Model.ReleaseDate.ToShortDateString()</p>
+<p>Cena: @Model.Price</p>
+<p>Kategoria wiekowa: @Model.Rating</p>
+
+<a asp-action="Index" class="btn btn-primary">Lista</a>

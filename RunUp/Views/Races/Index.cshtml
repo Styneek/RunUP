@@ -1,0 +1,44 @@
+@model List<RunUp.ViewModels.RaceCard>
+@{
+    ViewData["Title"] = "Biegi";
+}
+
+<p class="eyebrow text-uppercase">Cała Polska · sezon 2027</p>
+<h1>Biegi</h1>
+
+@if (User.IsInRole("Admin"))
+{
+    <p><a asp-action="Create">+ Dodaj bieg</a></p>
+}
+
+<form method="get">
+    <input name="search" value="@ViewBag.Search" placeholder="Szukaj biegu" aria-label="Szukaj biegu" />
+
+    <select name="city" aria-label="Miasto">
+        <option value="">Wszystkie miasta</option>
+        @foreach (var c in (List<string>)ViewBag.Cities)
+        {
+            <option value="@c" selected="@(c == (string?)ViewBag.City)">@c</option>
+        }
+    </select>
+
+    <select name="sort" aria-label="Sortowanie">
+        <option value="">Najbliższe starty</option>
+        <option value="date_desc" selected="@((string?)ViewBag.Sort == "date_desc")">Najpóźniejsze starty</option>
+        <option value="name" selected="@((string?)ViewBag.Sort == "name")">Nazwa A–Z</option>
+    </select>
+
+    <button type="submit">Filtruj</button>
+</form>
+
+@if (!Model.Any())
+{
+    <p>Brak biegów dla wybranych filtrów.</p>
+}
+
+<div class="cards d-grid">
+    @foreach (var card in Model)
+    {
+        <partial name="_RaceCard" model="card" />
+    }
+</div>

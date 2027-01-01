@@ -1,0 +1,51 @@
+@model RunUp.Models.Registration
+@{
+    var distance = (RunUp.Models.Distance)ViewBag.Distance;
+}
+
+<h1>Zapis: @distance.Race!.Name</h1>
+<p>@distance.Name · @distance.Fee zł</p>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+    <input asp-for="DistanceId" type="hidden" />
+
+    <div>
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName" />
+        <span asp-validation-for="FirstName"></span>
+    </div>
+    <div>
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName" />
+        <span asp-validation-for="LastName"></span>
+    </div>
+    <div>
+        <label asp-for="Sex"></label>
+        <select asp-for="Sex" asp-items="Html.GetEnumSelectList<RunUp.Models.Sex>()"></select>
+    </div>
+    <div>
+        <label asp-for="BirthDate"></label>
+        <input asp-for="BirthDate" value="@(Model.BirthDate == default ? "" : Model.BirthDate.ToString("yyyy-MM-dd"))" max="@DateTime.Today.AddYears(-16).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="BirthDate"></span>
+    </div>
+    <div>
+        <label asp-for="Club"></label>
+        <input asp-for="Club" />
+        <span asp-validation-for="Club"></span>
+    </div>
+    <div>
+        <label asp-for="EmergencyPhone"></label>
+        <input asp-for="EmergencyPhone" />
+        <span asp-validation-for="EmergencyPhone"></span>
+    </div>
+
+    <div class="form-actions d-flex flex-wrap align-items-center pt-4">
+        <button type="submit">Zapisz się</button>
+        <a class="btn-line" asp-controller="Races" asp-action="Details" asp-route-id="@distance.RaceId">Anuluj</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

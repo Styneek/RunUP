@@ -1,0 +1,27 @@
+@model RunUp.Models.Registration
+@{
+    Layout = "_AdminLayout";
+}
+
+<h1>@Model.FirstName @Model.LastName</h1>
+<p>@Model.Distance!.Race!.Name, @Model.Distance.Name, @Model.Distance.Race.StartDate.ToString("d MMMM yyyy")</p>
+
+<form asp-action="EditResult" method="post">
+    <input asp-for="Id" type="hidden" />
+
+    <div>
+        <label asp-for="BibNumber"></label>
+        <input asp-for="BibNumber" min="1" />
+        <span asp-validation-for="BibNumber"></span>
+    </div>
+    <div>
+        <label asp-for="FinishTime"></label>
+        <input asp-for="FinishTime" type="text" placeholder="np. 1:18:45" />
+        <span asp-validation-for="FinishTime"></span>
+    </div>
+
+    <div class="form-actions d-flex flex-wrap align-items-center pt-4">
+        <button type="submit">Zapisz</button>
+        <a class="btn-line" asp-action="List" asp-route-distanceId="@Model.DistanceId">Anuluj</a>
+    </div>
+</form>

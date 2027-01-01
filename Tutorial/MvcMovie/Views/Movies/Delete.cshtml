@@ -1,0 +1,21 @@
+@model MvcMovie.Models.Movie
+
+@{
+    ViewData["Title"] = "Usuń film";
+}
+
+<h1>Usuń film</h1>
+
+<h4 class="text-danger">Na pewno chcesz usunąć ten film?</h4>
+
+<p>Tytuł: @Model.Title</p>
+<p>Gatunek: @Model.Genre</p>
+<p>Data wydania: @Model.ReleaseDate.ToShortDateString()</p>
+<p>Cena: @Model.Price</p>
+<p>Kategoria wiekowa: @Model.Rating</p>
+
+<form asp-action="Delete">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

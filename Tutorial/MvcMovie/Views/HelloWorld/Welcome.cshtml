@@ -1,0 +1,8 @@
+@{
+    ViewData["Title"] = "Witaj";
+}
+
+@for (int i = 0; i < (int)ViewData["NumTimes"]!; i++)
+{
+    <p>@ViewData["Message"]</p>
+}

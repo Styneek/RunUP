@@ -1,0 +1,141 @@
+@model RunUp.ViewModels.DashboardViewModel
+@using System.Globalization
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Pulpit";
+    var pl = CultureInfo.GetCultureInfo("pl-PL");
+    var maxMonth = Math.Max(1, Model.Months.Select(m => m.Count).DefaultIfEmpty(0).Max());
+    var people = Math.Max(1, Model.Women + Model.Men);
+    var maxClub = Math.Max(1, Model.TopClubs.Select(c => c.Count).DefaultIfEmpty(0).Max());
+    string MonthName(int y, int m) => new DateTime(y, m, 1).ToString("MMM", pl);
+    string Entries(int n) => n == 1 ? "zapis" : n % 10 is >= 2 and <= 4 && n % 100 is < 12 or > 14 ? "zapisy" : "zapisów";
+    int Percent(int part) => (int)Math.Round(part * 100.0 / people);
+}
+
+<p class="eyebrow text-uppercase">Panel organizatora</p>
+<h1>Pulpit</h1>
+
+<div class="kpis d-grid">
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">Zapisy</span>
+        <span class="kpi__value">@Model.Registrations.ToString("N0", pl)</span>
+        <span class="kpi__sub">@Model.Finishers.ToString("N0", pl) z wynikiem</span>
+    </div>
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">Wpływy z opłat</span>
+        <span class="kpi__value">@Model.Revenue.ToString("N0", pl) zł</span>
+        <span class="kpi__sub">suma opłat startowych</span>
+    </div>
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">Nadchodzące biegi</span>
+        <span class="kpi__value">@Model.UpcomingRaces</span>
+        <span class="kpi__sub"><a asp-controller="Races" asp-action="Create">+ dodaj bieg</a></span>
+    </div>
+    <div class="kpi d-grid">
+        <span class="kpi__label text-uppercase">Konta</span>
+        <span class="kpi__value">@Model.Users</span>
+        <span class="kpi__sub">zarejestrowani użytkownicy</span>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel__head d-flex justify-content-between align-items-baseline gap-3">
+        <h2>Zapisy w miesiącach</h2>
+        <span class="panel__note">skala do @maxMonth, linie co 25%</span>
+    </div>
+    <div class="bars" role="img" aria-label="Liczba zapisów w kolejnych miesiącach">
+        @foreach (var m in Model.Months)
+        {
+            var h = m.Count * 100.0 / maxMonth;
+            <div class="bars__col" tabindex="0" data-tip="@MonthName(m.Year, m.Month) @m.Year: @m.Count @Entries(m.Count)">
+                <div class="bars__bar" style="height:@h.ToString("0.#", CultureInfo.InvariantCulture)%"></div>
+                <span class="bars__lbl">@MonthName(m.Year, m.Month)@(m.Month == 1 || m == Model.Months[0] ? $" {m.Year % 100:00}" : "")</span>
+            </div>
+        }
+    </div>
+    <details class="panel__table">
+        <summary>Pokaż jako tabelę</summary>
+        <table>
+            <tr><th>Miesiąc</th><th>Zapisy</th></tr>
+            @foreach (var m in Model.Months)
+            {
+                <tr><td>@(new DateTime(m.Year, m.Month, 1).ToString("MMMM yyyy", pl))</td><td>@m.Count</td></tr>
+            }
+        </table>
+    </details>
+</section>
+
+<section class="panel">
+    <div class="panel__head d-flex justify-content-between align-items-baseline gap-3">
+        <h2>Zapełnienie dystansów</h2>
+    </div>
+    <div class="overflow-x-auto">
+        <table>
+            <tr><th>Bieg</th><th>Dystans</th><th>Data</th><th>Status</th><th>Zapisani</th><th>Wpływy</th><th></th></tr>
+            @foreach (var d in Model.Distances)
+            {
+                <tr>
+                    <td><a asp-controller="Admin" asp-action="Race" asp-route-id="@d.RaceId">@d.RaceName</a></td>
+                    <td>@d.DistanceName</td>
+                    <td>@d.StartDate.ToString("d.MM.yyyy")</td>
+                    <td><status-badge registered="@d.Registered" limit="@d.Limit" start-date="@d.StartDate" /></td>
+                    <td><fill-bar registered="@d.Registered" limit="@d.Limit" /></td>
+                    <td>@d.Revenue.ToString("N0", pl) zł</td>
+                    <td><a asp-controller="Registrations" asp-action="List" asp-route-distanceId="@d.DistanceId">Zapisy</a></td>
+                </tr>
+            }
+        </table>
+    </div>
+</section>
+
+<div class="panels-2 d-grid">
+    <section class="panel">
+        <div class="panel__head d-flex justify-content-between align-items-baseline gap-3"><h2>Płeć</h2></div>
+        <div class="hbars d-grid">
+            <div class="hbars__row d-grid align-items-center">
+                <span>Kobiety</span>
+                <div class="hbars__track"><i style="width:@((Model.Women * 100.0 / people).ToString("0.#", CultureInfo.InvariantCulture))%"></i></div>
+                <b>@Model.Women (@Percent(Model.Women)%)</b>
+            </div>
+            <div class="hbars__row d-grid align-items-center">
+                <span>Mężczyźni</span>
+                <div class="hbars__track"><i style="width:@((Model.Men * 100.0 / people).ToString("0.#", CultureInfo.InvariantCulture))%"></i></div>
+                <b>@Model.Men (@Percent(Model.Men)%)</b>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel__head d-flex justify-content-between align-items-baseline gap-3"><h2>Najliczniejsze kluby</h2></div>
+        @if (!Model.TopClubs.Any())
+        {
+            <p>Nikt jeszcze nie podał klubu.</p>
+        }
+        <div class="hbars d-grid">
+            @foreach (var c in Model.TopClubs)
+            {
+                <div class="hbars__row d-grid align-items-center">
+                    <span>@c.Club</span>
+                    <div class="hbars__track"><i style="width:@((c.Count * 100.0 / maxClub).ToString("0.#", CultureInfo.InvariantCulture))%"></i></div>
+                    <b>@c.Count</b>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel__head d-flex justify-content-between align-items-baseline gap-3"><h2>Ostatnie zapisy</h2></div>
+    <table>
+        <tr><th>Kiedy</th><th>Zawodnik</th><th>Bieg</th><th>Dystans</th></tr>
+        @foreach (var r in Model.Recent)
+        {
+            <tr>
+                <td>@r.RegisteredAt.ToString("d.MM.yyyy")</td>
+                <td>@r.LastName @r.FirstName</td>
+                <td>@r.Distance!.Race!.Name</td>
+                <td>@r.Distance.Name</td>
+            </tr>
+        }
+    </table>
+</section>
