@@ -6,6 +6,8 @@ A web application for street races in Poland. Runners find a race, view the rout
 
 ![Organiser dashboard with sign-ups, revenue and how full each distance is](docs/admin.jpg)
 
+![A 5 km race route on a street map of Gdańsk, with the start, finish and each kilometre marked](docs/route-map.jpg)
+
 ## Features
 
 **Runners**
